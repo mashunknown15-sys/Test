@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeShadow | L'ombre des âmes perdues</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 50%, #0a0a0f 0%, #050508 100%);
+            font-family: 'Poppins', 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #f0f0f0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar stylée */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff3366, #aa22ff);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #ff5588, #cc44ff);
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(5, 5, 10, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 51, 102, 0.3);
+            padding: 1rem 2rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 0 20px rgba(170, 34, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff3366, #aa22ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(255, 51, 102, 0.3);
+        }
+
+        .logo span {
+            font-size: 1.2rem;
+            display: inline-block;
+            filter: drop-shadow(0 0 5px #ff3366);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #ddd;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, #ff3366, #aa22ff);
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #ff5588;
+            text-shadow: 0 0 8px #ff3366;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-top: 70px;
+        }
+
+        .hero-content {
+            z-index: 2;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            background: linear-gradient(135deg, #fff, #ff5588, #aa22ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+            color: #ccccdd;
+        }
+
+        .glow-btn {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, #ff3366, #aa22ff);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            box-shadow: 0 0 15px rgba(170, 34, 255, 0.3);
+        }
+
+        .glow-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 51, 102, 0.6);
+            background: linear-gradient(135deg, #ff5588, #cc44ff);
+        }
+
+        /* Section générique */
+        .section {
+            padding: 4rem 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            border-left: 5px solid #ff3366;
+            padding-left: 1.5rem;
+            background: linear-gradient(90deg, #ff3366, #aa22ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        /* Grille d'animes */
+        .anime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 2rem;
+        }
+
+        .anime-card {
+            background: rgba(20, 20, 30, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 51, 102, 0.2);
+            cursor: pointer;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-10px);
+            border-color: #ff3366;
+            box-shadow: 0 15px 35px rgba(255, 51, 102, 0.3);
+        }
+
+        .anime-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .anime-card:hover img {
+            filter: brightness(1.1) saturate(1.2);
+        }
+
+        .anime-info {
+            padding: 1rem;
+        }
+
+        .anime-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+            color: #ffccdd;
+        }
+
+        .anime-info p {
+            font-size: 0.8rem;
+            color: #aaa;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .episode-badge {
+            background: #ff3366;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Suivi des épisodes */
+        .tracker-section {
+            background: rgba(10, 10, 20, 0.6);
+            border-radius: 30px;
+            padding: 2rem;
+            border: 1px solid #ff336630;
+        }
+
+        .tracker-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .tracker-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            background: rgba(30, 30, 45, 0.7);
+            border-radius: 15px;
+            border-left: 3px solid #aa22ff;
+        }
+
+        .tracker-item span {
+            font-weight: 500;
+        }
+
+        .episode-control {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .episode-control button {
+            background: #ff3366;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .episode-control button:hover {
+            background: #aa22ff;
+            box-shadow: 0 0 8px #aa22ff;
+        }
+
+        /* Communauté */
+        .community-box {
+            background: #0a0a12;
+            border-radius: 30px;
+            padding: 2rem;
+            border: 1px solid #aa22ff;
+        }
+
+        .message-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .message-input input {
+            flex: 1;
+            padding: 0.8rem;
+            background: #1e1e2a;
+            border: 1px solid #ff3366;
+            border-radius: 30px;
+            color: white;
+            outline: none;
+        }
+
+        .message-input input:focus {
+            border-color: #aa22ff;
+            box-shadow: 0 0 10px #aa22ff;
+        }
+
+        .messages {
+            max-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .msg {
+            background: #1a1a24;
+            padding: 0.6rem 1rem;
+            border-radius: 20px;
+            border-left: 3px solid #ff3366;
+            animation: fadeIn 0.3s;
+        }
+
+        .msg strong {
+            color: #ff88aa;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-20px);}
+            to { opacity: 1; transform: translateX(0);}
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid #ff336630;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .navbar { flex-direction: column; }
+            .nav-links { gap: 1rem; }
+            .section-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">AnimeShadow <span>⛧</span></div>
+    <ul class="nav-links">
+        <li><a href="#home">Accueil</a></li>
+        <li><a href="#animes">Animes</a></li>
+        <li><a href="#tracker">Mon suivi</a></li>
+        <li><a href="#community">Communauté</a></li>
+    </ul>
+</nav>
+
+<section id="home" class="hero">
+    <div class="hero-content">
+        <h1>Bienvenue dans l'Ombre</h1>
+        <p>Regarde, découvre, partage. La plus sombre des communautés d'animés. <br> Laisse-toi guider par AnimeShadow.</p>
+        <button class="glow-btn" onclick="document.getElementById('animes').scrollIntoView({behavior: 'smooth'})">Explorer ➜</button>
+    </div>
+</section>
+
+<section id="animes" class="section">
+    <h2 class="section-title">✦ Animes populaires ✦</h2>
+    <div class="anime-grid" id="animeGrid"></div>
+</section>
+
+<section id="tracker" class="section">
+    <div class="tracker-section">
+        <h2 class="section-title">📺 Mon suivi d'épisodes</h2>
+        <div class="tracker-list" id="trackerList"></div>
+        <button class="glow-btn" style="margin-top:1.5rem; padding:0.7rem 1.5rem;" id="resetTracker">Réinitialiser tout</button>
+    </div>
+</section>
+
+<section id="community" class="section">
+    <div class="community-box">
+        <h2 class="section-title">💬 Ombre-radio (chat)</h2>
+        <div class="message-input">
+            <input type="text" id="msgInput" placeholder="Ton message, espèce de weeb...">
+            <button class="glow-btn" style="padding:0.7rem 1.5rem;" id="sendMsg">Envoyer</button>
+        </div>
+        <div class="messages" id="messagesContainer">
+            <div class="msg"><strong>AnimeShadow Bot :</strong> Bienvenue dans l'ombre, ne soit pas toxique... ou si, mais avec style.</div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>AnimeShadow ⛧ 2024 — Plonge dans l'obscurité, regarde sans limites.</p>
+</footer>
+
+<script>
+    // Catalogue d'animes avec images placeholder (magnifiques)
+    const animeCatalog = [
+        { name: "Shadow Hunter", episodes: 24, image: "https://placehold.co/400x500/1a1a2e/ff3366?text=Shadow+Hunter", progress: 12 },
+        { name: "Eternal Night", episodes: 12, image: "https://placehold.co/400x500/1a1a2e/aa22ff?text=Eternal+Night", progress: 6 },
+        { name: "Bloody Saga", episodes: 36, image: "https://placehold.co/400x500/1a1a2e/ff3366?text=Bloody+Saga", progress: 20 },
+        { name: "Void Reaper", episodes: 8, image: "https://placehold.co/400x500/1a1a2e/aa22ff?text=Void+Reaper", progress: 8 },
+        { name: "Cursed Kingdom", episodes: 52, image: "https://placehold.co/400x500/1a1a2e/ff5588?text=Cursed+Kingdom", progress: 30 },
+        { name: "Phantom Samurai", episodes: 26, image: "https://placehold.co/400x500/1a1a2e/cc44ff?text=Phantom+Samurai", progress: 15 },
+        { name: "Shadow Garden", episodes: 13, image: "https://placehold.co/400x500/1a1a2e/ff3366?text=Shadow+Garden", progress: 7 },
+        { name: "Dark Parade", episodes: 20, image: "https://placehold.co/400x500/1a1a2e/aa22ff?text=Dark+Parade", progress: 9 }
+    ];
+
+    // Stockage local du suivi + messages
+    let userTracker = [];
+    let chatMessages = [];
+
+    function loadTracker() {
+        const saved = localStorage.getItem("animeShadow_tracker");
+        if(saved) {
+            userTracker = JSON.parse(saved);
+        } else {
+            userTracker = animeCatalog.map(anime => ({
+                name: anime.name,
+                watched: anime.progress || 0,
+                totalEp: anime.episodes
+            }));
+            saveTracker();
+        }
+        renderTracker();
+    }
+
+    function saveTracker() {
+        localStorage.setItem("animeShadow_tracker", JSON.stringify(userTracker));
+    }
+
+    function renderTracker() {
+        const container = document.getElementById("trackerList");
+        if(!container) return;
+        const tracked = userTracker;
+        if(tracked.length === 0) {
+            container.innerHTML = "<div style='text-align:center; padding:2rem;'>Aucun anime suivi, retourne dans l'ombre...</div>";
+            return;
+        }
+        container.innerHTML = tracked.map(anime => `
+            <div class="tracker-item">
+                <span><strong>${anime.name}</strong> — ${anime.watched}/${anime.totalEp} eps</span>
+                <div class="episode-control">
+                    <button class="ep-minus" data-name="${anime.name}">-1</button>
+                    <button class="ep-plus" data-name="${anime.name}">+1</button>
+                </div>
+            </div>
+        `).join('');
+
+        document.querySelectorAll('.ep-plus').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const name = btn.getAttribute('data-name');
+                const animeIdx = userTracker.findIndex(a => a.name === name);
+                if(animeIdx !== -1 && userTracker[animeIdx].watched < userTracker[animeIdx].totalEp) {
+                    userTracker[animeIdx].watched++;
+                    saveTracker();
+                    renderTracker();
+                }
+            });
+        });
+        document.querySelectorAll('.ep-minus').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const name = btn.getAttribute('data-name');
+                const animeIdx = userTracker.findIndex(a => a.name === name);
+                if(animeIdx !== -1 && userTracker[animeIdx].watched > 0) {
+                    userTracker[animeIdx].watched--;
+                    saveTracker();
+                    renderTracker();
+                }
+            });
+        });
+    }
+
+    function renderAnimeGrid() {
+        const grid = document.getElementById("animeGrid");
+        if(!grid) return;
+        grid.innerHTML = animeCatalog.map(anime => `
+            <div class="anime-card">
+                <img src="${anime.image}" alt="${anime.name}">
+                <div class="anime-info">
+                    <h3>${anime.name}</h3>
+                    <p>${anime.episodes} épisodes <span class="episode-badge">⭐</span></p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Chat
+    function loadChat() {
+        const savedChat = localStorage.getItem("animeShadow_chat");
+        if(savedChat) {
+            chatMessages = JSON.parse(savedChat);
+        } else {
+            chatMessages = [
+                { user: "ShadowLurker", text: "Le dernier épisode de Shadow Hunter était incroyable !" },
+                { user: "AnimeShadow Bot", text: "Bienvenue dans l'ombre, ne soit pas toxique... ou si, mais avec style." }
+            ];
+            saveChat();
+        }
+        renderChat();
+    }
+
+    function saveChat() {
+        localStorage.setItem("animeShadow_chat", JSON.stringify(chatMessages.slice(-50)));
+    }
+
+    function renderChat() {
+        const container = document.getElementById("messagesContainer");
+        if(!container) return;
+        container.innerHTML = chatMessages.map(msg => `
+            <div class="msg"><strong>${escapeHtml(msg.user)} :</strong> ${escapeHtml(msg.text)}</div>
+        `).join('');
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage(user, text) {
+        if(!text.trim()) return;
+        chatMessages.push({ user: user.substring(0,20), text: text.substring(0,200) });
+        if(chatMessages.length > 50) chatMessages.shift();
+        saveChat();
+        renderChat();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    document.getElementById("sendMsg")?.addEventListener("click", () => {
+        const input = document.getElementById("msgInput");
+        if(input.value.trim()) {
+            sendMessage("Visiteur", input.value);
+            input.value = "";
+        }
+    });
+    document.getElementById("msgInput")?.addEventListener("keypress", (e) => {
+        if(e.key === 'Enter') {
+            document.getElementById("sendMsg").click();
+        }
+    });
+
+    document.getElementById("resetTracker")?.addEventListener("click", () => {
+        userTracker = animeCatalog.map(anime => ({
+            name: anime.name,
+            watched: 0,
+            totalEp: anime.episodes
+        }));
+        saveTracker();
+        renderTracker();
+    });
+
+    // Init
+    renderAnimeGrid();
+    loadTracker();
+    loadChat();
+
+    // petit effet smooth sur les ancres
+    document.querySelectorAll('.nav-links a').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const targetId = this.getAttribute('href').substring(1);
+            const target = document.getElementById(targetId);
+            if(target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+</script>
+</body>
+</html>
